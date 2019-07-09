@@ -163,17 +163,17 @@ for line in infile:
                     sum5 += group5_lens[j]
                 print string5
                 #TODO:  Use the info leegong provided to decode this packet in more detail
-                bytesproc += 97
-                aperturestattimes.append(pktts)
                 #Aperture is bytes 1-2 and 3-4
                 #One appears to lead the other - I'm guessing a predicted/current or current/last like motor pos
                 #Possible reason for publishing "last" is to mitigate the impact of a lost response message
-                (aperture1,aperture2)=struct.unpack_from('<HH', pktdata, offset=1)
+                (aperture1,aperture2)=struct.unpack_from('<HH', pktdata[bytesproc+1: bytesproc+5])
                 aperturestats1.append(valtoaperture(aperture1))
                 aperturestats2.append(valtoaperture(aperture2))
                 #Bytes 78 and 79 repeat the two bytes of the last 0x2F command
                 #Strangely, 0x2F hops between the two command timeslots depending on where in the focusing phase
                 #you are
+                bytesproc += 97
+                aperturestattimes.append(pktts)
             elif(cmdid == 0x1C):
                 #Fairly certain this ACKs a 0x1C (stop) command
                 bytesproc += 2
