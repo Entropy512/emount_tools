@@ -105,7 +105,7 @@ for line in infile:
                 for j in range(len(group6_lens)):
                     #print "\tSubgroup " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum6:bytesproc+sum6+group6_lens[j]])
                     if((j == 12) | (j == 13)):
-                        string6 += " Sg " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum6:bytesproc+sum6+group6_lens[j]])
+                        string6 += " Sg " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum6:bytesproc+sum6+group6_lens[j]]).decode()
                     sum6 += group6_lens[j]
                 motorpos1 = struct.unpack('<H', pktdata[bytesproc+3:bytesproc+5])[0]
                 string6 += " Pos: " + str(motorpos1)
@@ -161,7 +161,7 @@ for line in infile:
                 for j in range(len(group5_lens)):
                     #print "\tSubgroup " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum5:bytesproc+sum5+group5_lens[j]])
                     if((j == 12) | (j == 13)):
-                        string5 += " Sg " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum5:bytesproc+sum5+group5_lens[j]])
+                        string5 += " Sg " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum5:bytesproc+sum5+group5_lens[j]]).decode()
                     sum5 += group5_lens[j]
                 print(string5)
                 #TODO:  Use the info leegong provided to decode this packet in more detail
@@ -212,7 +212,7 @@ for line in infile:
             elif(cmdid == 0x1D):
                 #Absolute or relative motor movement, as fast as possible
                 times1D.append(pktts)
-                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+5]))
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+5]).decode())
                 (positioncmd, cmdtype) = struct.unpack('<hH', pktdata[bytesproc+1:bytesproc+5])
 #                if(positioncmd == 0):
 #                    positioncmd = None
@@ -250,7 +250,7 @@ for line in infile:
                 #AF tracking
                 #Also seems to always be in the same frame as a 0x1D mode 0000 with the same
                 #absolute position - what is the purpose of this?
-                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+3]))
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+3]).decode())
                 data22 = struct.unpack('<H', pktdata[bytesproc+1:bytesproc+3])[0]
                 times22.append(pktts)
                 pos22.append(data22)
@@ -263,7 +263,7 @@ for line in infile:
             elif(cmdid == 0x3C):
                 #Move motor at a commanded speed and direction until told otherwise
                 # - or you hit a limit?  Need to analyze when this gets ACKed
-                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+8]))
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+8]).decode())
                 bytesproc += 8
                 times3C.append(pktts)
                 pos3C.append(lastpos_p)
