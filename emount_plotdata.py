@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 
 import argparse
 import binascii
@@ -87,11 +87,13 @@ for line in infile:
     pktlen = int(lenstr.split(':',1)[1],16)
     payloadlen = pktlen - 8
     [ftype,snum,speed,rxtx,data] = data.split(',',4)
+    ftype = int(ftype.split(':',1)[1])
     rxtx = int(rxtx.split(':',1)[1])
     if hex(pktlen) not in seen_lens:
         seen_lens.append(hex(pktlen))
     pktdata = bytearray.fromhex(data.split('\"',2)[1])
     if(rxtx == 0):
+        print(ftype)
         bytesproc = 0
         while(bytesproc < payloadlen):
             cmdid = pktdata[bytesproc]
@@ -107,15 +109,15 @@ for line in infile:
                     sum6 += group6_lens[j]
                 motorpos1 = struct.unpack('<H', pktdata[bytesproc+3:bytesproc+5])[0]
                 string6 += " Pos: " + str(motorpos1)
-                print string6
+                print(string6)
                 if(motorpos1 == 0):
                     motorpos1 = None
                 #This looks like a Metabones IV bug
                 elif(motorpos1 == 0x7fff):
-                    print str(pktts) + ": Metabones bug 1"
+                    print(str(pktts) + ": Metabones bug 1")
                     motorpos1 = None
                 elif(motorpos1 == 0xa000):
-                    print str(pktts) + ": Metabones bug 2"
+                    print(str(pktts) + ": Metabones bug 2")
                     motorpos1 = None
 #                elif(motorpos1 == 0x01c0):
 #                    print "Metabones bug 3"
@@ -161,7 +163,7 @@ for line in infile:
                     if((j == 12) | (j == 13)):
                         string5 += " Sg " + str(j) + ": " + binascii.hexlify(pktdata[bytesproc+sum5:bytesproc+sum5+group5_lens[j]])
                     sum5 += group5_lens[j]
-                print string5
+                print(string5)
                 #TODO:  Use the info leegong provided to decode this packet in more detail
                 #Aperture is bytes 1-2 and 3-4
                 #One appears to lead the other - I'm guessing a predicted/current or current/last like motor pos
@@ -195,7 +197,7 @@ for line in infile:
                 #ACKs a "move at speed" command?  When???  Need further investigation
                 bytesproc += 4
             else:
-                print "Unknown response ID seen: " + hex(cmdid) + " in packet with len " + hex(pktlen)
+                print("Unknown response ID seen: " + hex(cmdid) + " in packet with len " + hex(pktlen))
                 break
             
     else:
@@ -210,7 +212,7 @@ for line in infile:
             elif(cmdid == 0x1D):
                 #Absolute or relative motor movement, as fast as possible
                 times1D.append(pktts)
-                print str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+5])
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+5]))
                 (positioncmd, cmdtype) = struct.unpack('<hH', pktdata[bytesproc+1:bytesproc+5])
 #                if(positioncmd == 0):
 #                    positioncmd = None
@@ -248,7 +250,7 @@ for line in infile:
                 #AF tracking
                 #Also seems to always be in the same frame as a 0x1D mode 0000 with the same
                 #absolute position - what is the purpose of this?
-                print str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+3])
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+3]))
                 data22 = struct.unpack('<H', pktdata[bytesproc+1:bytesproc+3])[0]
                 times22.append(pktts)
                 pos22.append(data22)
@@ -261,7 +263,7 @@ for line in infile:
             elif(cmdid == 0x3C):
                 #Move motor at a commanded speed and direction until told otherwise
                 # - or you hit a limit?  Need to analyze when this gets ACKed
-                print str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+8])
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+8]))
                 bytesproc += 8
                 times3C.append(pktts)
                 pos3C.append(lastpos_p)
@@ -274,12 +276,12 @@ for line in infile:
                 #legacy-adapter CDAF - in which case an LA-EA3 appears to emulate reduced
                 #speed using rapid microstepping of the lens as evidenced by the "jitter" of
                 #a speed plot.
-                print str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+14])
+                print(str(pktts) + ": " + binascii.hexlify(pktdata[bytesproc:bytesproc+14]))
                 bytesproc += 14
                 times1F.append(pktts)
                 pos1F.append(lastpos_p)
             else:
-                print "Unknown command ID seen: " + hex(cmdid)  + " in packet with len " + hex(pktlen)
+                print("Unknown command ID seen: " + hex(cmdid)  + " in packet with len " + hex(pktlen))
                 break
                     
 #    if pktlen == 0x30:
@@ -358,11 +360,11 @@ for line in infile:
         
 seen_lens.sort()
 
-print seen_lens
+print(seen_lens)
 
 #print motordata
 plt.figure(1)
-plt1 = plt.subplot(211)
+plt1 = plt.subplot(311)
 plt1.plot(timespos,mpos1,'b',timespos,mpos2,'r')
 plt1.plot(times1D,pos1D,'co', times1C, pos1C, 'rx')
 plt1.plot(times1F,pos1F,'y^',times3C,pos3C,'g^',times22,pos22,'b^')
@@ -370,13 +372,13 @@ types_cslot2 = np.array(types_cslot2)
 #plt.vlines(times_cslot2,18000+types_cslot2*250,18250+types_cslot2*250)
 #plt.axis([6.2,7.2,18500,19500])
 
-plt2 = plt.subplot(212,sharex=plt1)
+plt2 = plt.subplot(312,sharex=plt1)
 plt2.plot(timespos,speeds_p,'b',timespos,speeds_s,'r')
 plt2.axhline(color='k')
 
-#plt3 = plt.subplot(313,sharex=plt1)
-#plt3.semilogy(aperturetimes,apertures1,'b',aperturetimes,apertures2,'r')
-#plt3.semilogy(aperturestattimes,aperturestats1,'c',aperturestattimes,aperturestats2,'g')
+plt3 = plt.subplot(313,sharex=plt1)
+plt3.semilogy(aperturetimes,apertures1,'b',aperturetimes,apertures2,'r')
+plt3.semilogy(aperturestattimes,aperturestats1,'c',aperturestattimes,aperturestats2,'g')
 #plt3.axis([None,None,-0.5,6.5])
 #plt.axis([6.2,7.2,-0.5,6.5])
 
@@ -384,8 +386,6 @@ plt2.axhline(color='k')
 #plt.plot(times_cslot1,types_cslot1,'m*')
 #plt.axis([None,None,-0.2,1.2])
 
-print("Min position: " + str(min_pos) + ", max position: " + str(max_pos))
+print(("Min position: " + str(min_pos) + ", max position: " + str(max_pos)))
 plt.show()
 infile.close()
-
-
